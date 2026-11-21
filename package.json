@@ -1,0 +1,177 @@
+{
+  "name": "extruct",
+  "version": "0.1.0",
+  "description": "A structured toolkit for Express: secure-by-default middleware, error handling with stable codes, auth (bcrypt, JWT, sessions, Passport), distributed-ready rate limiting, request IDs, health checks, plus optional CSRF, file-upload and OpenAPI/interactive-docs integrations. No database or ORM included - bring your own.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./csrf": {
+      "import": {
+        "types": "./dist/csrf.d.mts",
+        "default": "./dist/csrf.mjs"
+      },
+      "require": {
+        "types": "./dist/csrf.d.ts",
+        "default": "./dist/csrf.js"
+      }
+    },
+    "./upload": {
+      "import": {
+        "types": "./dist/upload.d.mts",
+        "default": "./dist/upload.mjs"
+      },
+      "require": {
+        "types": "./dist/upload.d.ts",
+        "default": "./dist/upload.js"
+      }
+    },
+    "./openapi": {
+      "import": {
+        "types": "./dist/openapi.d.mts",
+        "default": "./dist/openapi.mjs"
+      },
+      "require": {
+        "types": "./dist/openapi.d.ts",
+        "default": "./dist/openapi.js"
+      }
+    },
+    "./docs": {
+      "import": {
+        "types": "./dist/docs.d.mts",
+        "default": "./dist/docs.mjs"
+      },
+      "require": {
+        "types": "./dist/docs.d.ts",
+        "default": "./dist/docs.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "DOCS.md",
+    "docs",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "EXPECT_EXPRESS_MAJOR=4 vitest run",
+    "test:express5": "EXPECT_EXPRESS_MAJOR=5 vitest run --config vitest.express5.config.mts",
+    "test:types": "vitest run --typecheck.only",
+    "test:package": "node scripts/check-package.mjs",
+    "test:docs": "node scripts/check-docs.mjs",
+    "verify": "npm run typecheck && npm run build && npm test && npm run test:express5 && npm run test:types && npm run test:package && npm run test:docs",
+    "prepublishOnly": "npm run verify"
+  },
+  "keywords": [
+    "express",
+    "framework",
+    "error-handler",
+    "middleware",
+    "bootstrap",
+    "auth",
+    "jwt",
+    "bcrypt",
+    "session",
+    "passport",
+    "oauth2",
+    "validation",
+    "dotenv"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "csrf-csrf": "^4.0.0",
+    "express": ">=4.18.0 <6",
+    "multer": "^2.0.0"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.4",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "hpp": "^0.2.3",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "passport": "^0.7.0",
+    "passport-github2": "^0.1.12",
+    "passport-google-oauth20": "^2.0.0",
+    "passport-local": "^1.0.0",
+    "passport-oauth2": "^1.8.0"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@types/bcrypt": "^6.0.0",
+    "@types/compression": "^1.8.1",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/express-session": "^1.19.0",
+    "@types/hpp": "^0.2.7",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.5",
+    "@types/passport": "^1.0.17",
+    "@types/passport-github2": "^1.2.9",
+    "@types/passport-google-oauth20": "^2.0.17",
+    "@types/passport-local": "^1.0.38",
+    "@types/passport-oauth2": "^1.8.0",
+    "@types/supertest": "^7.2.1",
+    "csrf-csrf": "^4.1.0",
+    "express": "^4.22.3",
+    "express5": "npm:express@^5.3.0",
+    "multer": "^2.5.0",
+    "supertest": "^7.3.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  },
+  "typesVersions": {
+    "*": {
+      "csrf": [
+        "./dist/csrf.d.ts"
+      ],
+      "upload": [
+        "./dist/upload.d.ts"
+      ],
+      "openapi": [
+        "./dist/openapi.d.ts"
+      ],
+      "docs": [
+        "./dist/docs.d.ts"
+      ]
+    }
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.18"
+  },
+  "peerDependenciesMeta": {
+    "multer": {
+      "optional": true
+    },
+    "csrf-csrf": {
+      "optional": true
+    }
+  }
+}
