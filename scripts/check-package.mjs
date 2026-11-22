@@ -32,15 +32,17 @@ for (const [subpath, target] of Object.entries(pkg.exports)) {
 // 2. install the tarball next to the repo's dev dependencies -----------------------------------------------
 const consumer = join(work, "consumer");
 const nm = join(consumer, "node_modules");
-mkdirSync(join(nm, "@claudiobentodaladev"), { recursive: true });
+const installDir = join(nm, ...pkg.name.split("/"));
+mkdirSync(join(installDir, ".."), { recursive: true });
+const scopeDir = pkg.name.startsWith("@") ? pkg.name.split("/")[0] : undefined;
 for (const entry of readdirSync(join(root, "node_modules"))) {
-  if (entry === ".bin" || entry === "@claudiobentodaladev") continue;
+  if (entry === ".bin" || entry === scopeDir || entry === pkg.name) continue;
   symlinkSync(join(root, "node_modules", entry), join(nm, entry), "dir");
 }
 const extracted = join(work, "extracted");
 mkdirSync(extracted);
 run("tar", ["-xzf", tarball, "-C", extracted]);
-cpSync(join(extracted, "package"), join(nm, "@claudiobentodaladev", "expressix"), { recursive: true });
+cpSync(join(extracted, "package"), installDir, { recursive: true });
 writeFileSync(join(consumer, "package.json"), JSON.stringify({ name: "consumer", private: true }));
 
 // 3. runtime: CJS and ESM, all subpaths, one shared AppError --------------------------------------------------

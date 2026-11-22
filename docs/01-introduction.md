@@ -5,9 +5,6 @@ production API needs (security headers, body parsing, rate limiting, sessions, e
 defaults, and gets out of the way: Express stays your framework, every option is the native option of the underlying
 package, and there is no database, ORM, DI container or mandated project structure.
 
-> **Package name.** The package in this repository is published as `extruct`, and every import in
-> these docs uses that name. If you rename the package, search-and-replace it; nothing else in the docs depends on it.
-
 ## Requirements
 
 | | |

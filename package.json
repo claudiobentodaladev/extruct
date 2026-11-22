@@ -1,7 +1,27 @@
 {
   "name": "extruct",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A structured toolkit for Express: secure-by-default middleware, error handling with stable codes, auth (bcrypt, JWT, sessions, Passport), distributed-ready rate limiting, request IDs, health checks, plus optional CSRF, file-upload and OpenAPI/interactive-docs integrations. No database or ORM included - bring your own.",
+  "keywords": [
+    "express",
+    "framework",
+    "error-handler",
+    "middleware",
+    "bootstrap",
+    "auth",
+    "jwt",
+    "bcrypt",
+    "session",
+    "passport",
+    "oauth2",
+    "validation",
+    "dotenv"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com"
+  },
+  "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -77,22 +97,6 @@
     "verify": "npm run typecheck && npm run build && npm test && npm run test:express5 && npm run test:types && npm run test:package && npm run test:docs",
     "prepublishOnly": "npm run verify"
   },
-  "keywords": [
-    "express",
-    "framework",
-    "error-handler",
-    "middleware",
-    "bootstrap",
-    "auth",
-    "jwt",
-    "bcrypt",
-    "session",
-    "passport",
-    "oauth2",
-    "validation",
-    "dotenv"
-  ],
-  "license": "MIT",
   "peerDependencies": {
     "csrf-csrf": "^4.0.0",
     "express": ">=4.18.0 <6",

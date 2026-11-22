@@ -4,7 +4,7 @@
 not implement any counting algorithm; it adds error-pipeline integration, failure handling, presets and key helpers.
 
 ```ts
-import { createRateLimiter } from "expressix";
+import { createRateLimiter } from "extruct";
 app.use(createRateLimiter({ windowMs: 60_000, limit: 100 }));
 ```
 
@@ -34,7 +34,7 @@ on restart. That is fine for local development and a single instance. For severa
 ```ts
 import { createClient } from "redis";
 import { RedisStore } from "rate-limit-redis";          // npm install rate-limit-redis redis
-import { createApp, createRateLimiter } from "expressix";
+import { createApp, createRateLimiter } from "extruct";
 
 const redis = createClient({ url: process.env.REDIS_URL });
 await redis.connect();
@@ -67,7 +67,7 @@ Counting resumes automatically when the store recovers.
 ## Per-endpoint strategies
 
 ```ts
-import { createRateLimiterPreset, createRateLimiter, rateLimitPresets, userKeyGenerator } from "expressix";
+import { createRateLimiterPreset, createRateLimiter, rateLimitPresets, userKeyGenerator } from "extruct";
 
 app.use("/api", createRateLimiterPreset("global"));
 app.post("/auth/login", createRateLimiterPreset("login"), loginHandler);                       // 5 failed attempts / 15 min

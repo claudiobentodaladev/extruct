@@ -46,7 +46,7 @@ app.listen(3000);
 
 Start at **[DOCS.md](./DOCS.md)**: introduction, quick start, core concepts, configuration, security, authentication, errors, rate limiting, uploads,
 TypeScript, OpenAPI, deployment, migration from 0.1, and the complete API reference. Runnable code is in [`examples/`](./examples).
-Upgrading? Read the **[migration guide](./docs/13-migration.md)** first: 0.1.0 changes several insecure defaults.
+Upgrading? Read the **[migration guide](./docs/13-migration.md)** first: 0.2.0 changes several insecure defaults.
 
 ## Not included
 

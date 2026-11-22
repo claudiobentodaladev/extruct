@@ -1,56 +1,137 @@
-// Documentation checks: (1) every relative link/anchor-free target exists, (2) every import shown in a ts/js code block resolves
-// against the REAL package (names, subpaths, types), (3) every documented subpath is in package.json "exports".
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const root = resolve(import.meta.dirname, "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-const docs = [join(root, "README.md"), join(root, "DOCS.md"), join(root, "CHANGELOG.md"), ...readdirSync(join(root, "docs")).map((f) => join(root, "docs", f))].filter((f) => f.endsWith(".md"));
+const exportsMap = pkg.exports ?? {};
+const rel = (file) => relative(root, file).split("\\").join("/");
+
 let failures = 0;
-const fail = (msg) => { console.log(`FAIL  ${msg}`); failures += 1; };
+const fail = (message) => {
+  console.log(`FAIL  ${message}`);
+  failures += 1;
+};
 
-// 1. links
-for (const file of docs) {
-  const text = readFileSync(file, "utf8");
-  for (const [, target] of text.matchAll(/\]\((\.{1,2}\/[^)#\s]+)(?:#[^)]*)?\)/g)) {
-    if (!existsSync(resolve(dirname(file), target))) fail(`${file.replace(root + "/", "")}: broken link ${target}`);
+function markdownIn(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) return markdownIn(full);
+    return name.toLowerCase().endsWith(".md") ? [full] : [];
+  });
+}
+const docs = [
+  ...["README.md", "DOCS.md", "CHANGELOG.md"].map((name) => join(root, name)).filter(existsSync),
+  ...markdownIn(join(root, "docs")),
+];
+if (docs.length === 0) {
+  fail("no Markdown documentation found (README.md, DOCS.md, CHANGELOG.md or docs/**/*.md)");
+  process.exit(1);
+}
+const read = new Map(docs.map((file) => [file, readFileSync(file, "utf8")]));
+
+const fence = /```([\w-]*)[^\n]*\n([\s\S]*?)```/g;
+const withoutCode = (text) => text.replace(fence, "");
+
+let linkCount = 0;
+for (const [file, text] of read) {
+  for (const [, target] of withoutCode(text).matchAll(/\]\(((?:\.{1,2}\/)[^)#\s]*)(?:#[^)]*)?\)/g)) {
+    linkCount += 1;
+    if (!existsSync(resolve(dirname(file), target))) fail(`${rel(file)}: broken link ${target}`);
   }
 }
-console.log(`checked links in ${docs.length} files`);
+console.log(`checked ${linkCount} relative links in ${docs.length} files`);
 
-// 2. imports from the package inside code blocks
-const imports = [];
-for (const file of docs) {
-  const text = readFileSync(file, "utf8");
-  for (const [, , code] of text.matchAll(/```(ts|typescript|js|javascript)\n([\s\S]*?)```/g)) {
-    for (const m of code.matchAll(/import\s+(?:type\s+)?\{[^}]*\}\s+from\s+"(@claudiobentodaladev\/expressix[^"]*)";?/g)) imports.push({ file, statement: m[0] });
+const escape = (value) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const name = escape(pkg.name);
+const specifier = `"${name}(?:/[^"]*)?"`;
+const patterns = [
+  new RegExp(`import\\s+(?:type\\s+)?(?:[\\w$]+\\s*,\\s*)?(?:\\{[^}]*\\}|\\*\\s+as\\s+[\\w$]+|[\\w$]+)\\s+from\\s+${specifier};?`, "g"),
+  new RegExp(`const\\s+\\{([^}]*)\\}\\s*=\\s*require\\(${specifier}\\);?`, "g"),
+];
+
+/** @type {Map<string, { statement: string, source: string }>} */
+const statements = new Map();
+for (const [file, text] of read) {
+  for (const match of text.matchAll(fence)) {
+    const [, lang, code] = match;
+    if (!/^(ts|tsx|typescript|js|jsx|javascript|mjs|cjs)$/i.test(lang)) continue;
+    for (const m of code.matchAll(patterns[0])) if (!statements.has(m[0])) statements.set(m[0], { statement: m[0], source: rel(file) });
+    for (const m of code.matchAll(patterns[1])) {
+      const from = m[0].match(new RegExp(`require\\((${specifier})\\)`))[1];
+      const names = m[1].split(",").map((part) => part.trim().replace(/\s*:\s*/, " as ")).filter(Boolean);
+      const statement = `import { ${names.join(", ")} } from ${from};`;
+      if (!statements.has(statement)) statements.set(statement, { statement, source: rel(file) });
+    }
   }
 }
-const subpaths = new Set(imports.map((i) => i.statement.match(/from\s+"([^"]+)"/)[1]));
-for (const spec of subpaths) {
-  const sub = spec.replace(pkg.name, ".") === "." ? "." : spec.replace(pkg.name, ".");
-  if (!pkg.exports[sub]) fail(`documented import path ${spec} is not in package.json exports`);
+
+for (const { statement, source } of statements.values()) {
+  const spec = statement.match(/from\s+"([^"]+)"/)[1];
+  const subpath = spec === pkg.name ? "." : `.${spec.slice(pkg.name.length)}`;
+  if (!exportsMap[subpath]) fail(`${source}: documented import path "${spec}" is not in package.json "exports"`);
 }
-const work = mkdtempSync(join(tmpdir(), "extruct-docs-"));
-mkdirSync(join(work, "node_modules", "@claudiobentodaladev"), { recursive: true });
-for (const entry of readdirSync(join(root, "node_modules"))) if (entry !== ".bin" && entry !== "@claudiobentodaladev") symlinkSync(join(root, "node_modules", entry), join(work, "node_modules", entry), "dir");
-symlinkSync(root, join(work, "node_modules", "@claudiobentodaladev", "expressix"), "dir");
-const unique = [...new Set(imports.map((i) => i.statement))];
-// Wrap each statement so duplicate names across statements do not clash.
-const body = unique.map((s, i) => `namespace N${i} {\n${s.replace(/^import\s+(type\s+)?/, "import $1")}\n}`).join("\n");
-writeFileSync(join(work, "imports.ts"), unique.map((s, i) => s.replace(/\{/, `{ `).replace(/^import(\s+type)?\s+\{/, (m) => m)).join("\n") + "\nexport {};\n");
-// Duplicate identifiers across statements would raise TS2300; filter that code since we only care about resolution errors.
-writeFileSync(join(work, "tsconfig.json"), JSON.stringify({ compilerOptions: { module: "ESNext", moduleResolution: "Bundler", target: "ES2022", strict: false, noEmit: true, skipLibCheck: true, esModuleInterop: true, types: ["node"], typeRoots: [join(root, "node_modules", "@types")] }, include: ["imports.ts"] }));
-const result = spawnSync("node", [join(root, "node_modules", "typescript", "bin", "tsc"), "-p", work], { cwd: work, encoding: "utf8" });
-const bad = result.stdout.split("\n").filter((l) => /TS(2305|2307|2724|2614|2459|2305|2300)/.test(l) && !/TS2300/.test(l));
-for (const line of bad) fail(`doc import does not resolve: ${line}`);
-console.log(`checked ${unique.length} distinct import statements from code blocks`);
 
-// 3. the migration guide and README mention only entry points that exist
-for (const entry of ["/csrf", "/upload", "/openapi", "/docs"]) if (!pkg.exports["." + entry]) fail(`export ${entry} missing`);
+if (statements.size > 0) {
+  const work = mkdtempSync(join(tmpdir(), "docs-check-"));
+  try {
+    const scope = pkg.name.startsWith("@") ? pkg.name.split("/")[0] : undefined;
+    const link = join(work, "node_modules", ...pkg.name.split("/"));
+    mkdirSync(dirname(link), { recursive: true });
+    for (const entry of readdirSync(join(root, "node_modules"))) {
+      if (entry === ".bin" || entry === scope || entry === pkg.name) continue;
+      symlinkSync(join(root, "node_modules", entry), join(work, "node_modules", entry), "junction");
+    }
+    symlinkSync(root, link, "junction"); // resolves through the package's real "exports" and built dist/
 
-rmSync(work, { recursive: true, force: true });
+    const list = [...statements.values()];
+    list.forEach(({ statement }, index) => writeFileSync(join(work, `snippet-${index}.ts`), `${statement}\nexport {};\n`));
+    writeFileSync(
+      join(work, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          module: "ESNext", moduleResolution: "Bundler", target: "ES2022", strict: false, noEmit: true,
+          skipLibCheck: true, esModuleInterop: true, types: ["node"], typeRoots: [join(root, "node_modules", "@types")],
+        },
+        include: ["snippet-*.ts"],
+      }),
+    );
+
+    const tsc = join(root, "node_modules", "typescript", "bin", "tsc");
+    if (!existsSync(tsc)) {
+      fail("typescript is not installed (run npm install); cannot check documented imports");
+    } else if (!existsSync(join(root, "dist"))) {
+      fail('dist/ not found: run "npm run build" first, the documented imports are checked against the built package');
+    } else {
+      const result = spawnSync(process.execPath, [tsc, "-p", work], { cwd: work, encoding: "utf8" });
+      const errors = `${result.stdout}${result.stderr}`.split("\n").filter((line) => /error TS\d+/.test(line));
+      for (const line of errors) {
+        const index = Number(line.match(/snippet-(\d+)\.ts/)?.[1]);
+        const entry = list[index];
+        fail(`${entry ? entry.source : "docs"}: ${entry ? entry.statement.replace(/\s+/g, " ") : ""}\n      ${line.replace(/^snippet-\d+\.ts\(\d+,\d+\): /, "")}`);
+      }
+      if (result.status !== 0 && errors.length === 0) fail(`tsc failed unexpectedly:\n${result.stdout}${result.stderr}`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+console.log(`checked ${statements.size} distinct import/require statements from code blocks`);
+
+const mentioned = new Map();
+for (const [file, text] of read) {
+  for (const m of text.matchAll(new RegExp(`${name}(/[A-Za-z0-9._-]+)+`, "g"))) {
+    if (!mentioned.has(m[0])) mentioned.set(m[0], rel(file));
+  }
+}
+for (const [spec, source] of mentioned) {
+  const subpath = `.${spec.slice(pkg.name.length)}`;
+  if (!exportsMap[subpath]) fail(`${source}: "${spec}" is mentioned but "${subpath}" is not in package.json "exports"`);
+}
+console.log(`checked ${mentioned.size} documented subpath mention(s) against package.json "exports"`);
+
 console.log(failures ? `\n${failures} documentation check(s) FAILED.` : "\nAll documentation checks passed.");
 process.exit(failures ? 1 : 0);

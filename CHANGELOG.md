@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 0.2.0
 
 ### Security (breaking defaults, see docs/13-migration.md)
 - CORS is no longer enabled by default; reflecting every origin with credentials throws at startup.

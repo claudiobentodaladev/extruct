@@ -64,4 +64,4 @@ Both majors are supported (`peerDependencies: express >=4.18 <6`) and the **same
 Terminate TLS at the proxy, forward `X-Forwarded-For` and `X-Forwarded-Proto`, set `trustProxy` to the hop count, and make sure the proxy **overwrites**
 (not appends client-supplied) forwarding headers. Cloud platforms differ in the number of hops; measure instead of assuming.
 
-Next: [Migration guides](./13-migration.md).
+Next: [Migration guides](./13-api-reference.md).
