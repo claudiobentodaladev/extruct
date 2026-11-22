@@ -1,5 +1,5 @@
 {
-  "name": "extruct",
+  "name": "@claudiobentodaladev/extruct",
   "version": "0.2.0",
   "description": "A structured toolkit for Express: secure-by-default middleware, error handling with stable codes, auth (bcrypt, JWT, sessions, Passport), distributed-ready rate limiting, request IDs, health checks, plus optional CSRF, file-upload and OpenAPI/interactive-docs integrations. No database or ORM included - bring your own.",
   "keywords": [
