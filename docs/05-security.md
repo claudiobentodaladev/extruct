@@ -91,7 +91,7 @@ It assigns a sanitized *copy* (so it works on Express 5, where `req.query` is re
 `onSanitize` receives key names only.
 
 **What it does not do:** it does not protect against SQL injection, XSS, command injection, SSRF, path traversal, or mass
-assignment, and it cannot know your data model. Validate every input with a schema ([`validate()`](./14-api-reference.md#validate)
+assignment, and it cannot know your data model. Validate every input with a schema ([`validate()`](./13-api-reference.md#validate)
 or your own), use parameterised queries, and never build query objects from raw request data.
 
 **Why opt-in:** it changes valid input. A JSON field named `"file.txt"` or `"$price"` is legitimate in many applications.

@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-### Security (breaking defaults, see docs/13-migration.md)
+### Security (breaking defaults)
 - CORS is no longer enabled by default; reflecting every origin with credentials throws at startup.
 - `trust proxy` is no longer `1` by default.
 - Helmet: API-oriented CSP by default, `Cross-Origin-Resource-Policy` back to Helmet's `same-origin`.
