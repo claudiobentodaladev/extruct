@@ -10,7 +10,7 @@ package, and there is no database, ORM, DI container or mandated project structu
 | | |
 |---|---|
 | Node.js | `>=18.18` declared. The test suite has been run on Node 22 only. |
-| Express | `>=4.18 <6`. Express 4 and Express 5 are both exercised by the automated tests (see [Deployment](./12-deployment.md#express-4-and-express-5)). |
+| Express | `>=4.18 <6`. Express 4 and Express 5 are both exercised by the automated tests (see [Deployment](./11-deployment.md#express-4-and-express-5)). |
 | TypeScript | Optional. Declarations ship for ESM and CommonJS; verified with TypeScript 5.9. |
 
 ## Installation
@@ -25,8 +25,6 @@ Optional integrations are separate entry points with **optional peer dependencie
 |---|---|---|
 | CSRF protection | `extruct/csrf` | `npm install csrf-csrf` |
 | File uploads | `extruct/upload` | `npm install multer` (+ `npm install -D @types/multer` for TypeScript) |
-| OpenAPI builder | `extruct/openapi` | nothing |
-| Interactive API docs | `extruct/docs` | nothing (the UI is loaded from a pinned CDN URL, see [OpenAPI](./11-openapi.md)) |
 | Distributed rate limiting | main entry | a store package, e.g. `npm install rate-limit-redis redis` |
 
 The main entry (`extruct`) never imports an optional peer, so it works without them.
@@ -39,7 +37,7 @@ The main entry (`extruct`) never imports an optional peer, so it works without t
 - Auth helpers: bcrypt passwords, JWT, sessions, `authorize()`, Passport local/OAuth2 strategies. All generically typed.
 - Rate limiting on top of `express-rate-limit` (any store), with presets and per-user keys.
 - Request IDs, health checks, request sanitization (opt-in).
-- Optional: CSRF, file uploads (Multer), OpenAPI document builder, interactive API explorer.
+- Optional: CSRF, file uploads (Multer).
 
 ## What is deliberately not included
 

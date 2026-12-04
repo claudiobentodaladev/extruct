@@ -18,7 +18,7 @@ const run = (cmd, args, options = {}) => spawnSync(cmd, args, { encoding: "utf8"
 const packed = JSON.parse(execFileSync("npm", ["pack", "--json", "--pack-destination", work], { cwd: root, encoding: "utf8" }));
 const tarball = join(work, packed[0].filename);
 const files = new Set(packed[0].files.map((f) => f.path));
-const entries = ["index", "csrf", "upload", "openapi", "docs"];
+const entries = ["index", "csrf", "upload"];
 for (const name of entries) for (const ext of [".js", ".mjs", ".d.ts", ".d.mts"]) check(files.has(`dist/${name}${ext}`), `tarball contains dist/${name}${ext}`);
 for (const f of ["package.json", "README.md"]) check(files.has(f), `tarball contains ${f}`);
 check(![...files].some((f) => f.startsWith("src/") || f.startsWith("test/") || f.endsWith(".map") === false && f.includes("node_modules")), "tarball contains no src/test/node_modules");
@@ -52,14 +52,10 @@ const runtimeScript = (esm) => {
   return `
 ${load(name, "core")}
 ${load(`${name}/upload`, "upload")}
-${load(`${name}/openapi`, "openapi")}
-${load(`${name}/docs`, "docs")}
 ${load(`${name}/csrf`, "csrf")}
 const need = (o, keys, label) => { for (const k of keys) if (typeof o[k] === "undefined") throw new Error(label + " is missing export " + k); };
 need(core, ["createApp","createErrorHandler","createRateLimiter","jwtAuth","AppError","createHealthRouter","requestId","createSanitizeRequest","getExpressMajor"], "index");
 need(upload, ["createUpload","createDiskStorage","FileTooLargeError"], "upload");
-need(openapi, ["createOpenApiSpec","errorResponses"], "openapi");
-need(docs, ["createDocsRouter"], "docs");
 need(csrf, ["createCsrfProtection"], "csrf");
 // An error class from the /upload entry must be understood by the error handler from the main entry.
 const app = core.createApp({ morgan: false, rateLimit: false });
@@ -84,8 +80,6 @@ const sample = `
 import { createApp, errorHandler, jwtAuth, authorize, createRateLimiter, rateLimitPresets, BadRequestError, createHealthRouter, requestId } from "${name}";
 import type { AuthMiddleware, CreateAppOptions } from "${name}";
 import { createUpload } from "${name}/upload";
-import { createOpenApiSpec, securitySchemes } from "${name}/openapi";
-import { createDocsRouter } from "${name}/docs";
 import { createCsrfProtection } from "${name}/csrf";
 
 interface Payload { sub: string }
@@ -99,7 +93,6 @@ app.get("/me", auth, authorize<User>({ check: (u) => u.id.length > 0 }), (_req, 
 app.use(createRateLimiter({ ...rateLimitPresets.global, limit: 10 }), createHealthRouter(), requestId());
 const upload = createUpload({ limits: { fileSize: 1024 } });
 app.post("/u", upload.single("file"), (req, res) => { res.json({ size: req.file?.size }); });
-app.use("/", createDocsRouter({ spec: createOpenApiSpec({ info: { title: "t", version: "1" }, paths: {}, securitySchemes: { b: securitySchemes.bearerAuth() } }) }));
 void createCsrfProtection({ secret: "x".repeat(32) });
 app.use(errorHandler);
 const err = new BadRequestError("x", [{ a: 1 }]);

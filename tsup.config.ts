@@ -5,8 +5,6 @@ export default defineConfig({
     index: "src/index.ts",
     csrf: "src/csrf/index.ts",
     upload: "src/upload/index.ts",
-    openapi: "src/openapi/index.ts",
-    docs: "src/docs/index.ts",
   },
   format: ["cjs", "esm"],
   dts: true,

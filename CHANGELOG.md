@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+- The OpenAPI document builder (`extruct/openapi`), the interactive API docs router (`extruct/docs`), their documentation and tests, and the `@apidevtools/swagger-parser` dev dependency.
+
 ## 0.2.0
 
 ### Security (breaking defaults)
@@ -19,7 +24,7 @@
 - Express 5 support (verified by running the suite against both majors).
 - `AppError.code`/`cause`, `defineErrorConverter`, RFC 9457 output, `http-errors` conversion, `includeCode`, `includeRequestId`.
 - `requestId()`, `createHealthRouter()`, `getSafeRedirect()`, `regenerateSession()`, `getUser`/`requireUser`/`isAuthenticated`.
-- Optional entry points: `/csrf`, `/upload`, `/openapi`, `/docs`.
+- Optional entry points: `/csrf`, `/upload`.
 - Generic `jwtAuth`, `sessionAuth`, `authorize`; type-level tests; dual ESM/CJS declarations for all entry points.
 - Full documentation set in `docs/`, examples in `examples/`.
 

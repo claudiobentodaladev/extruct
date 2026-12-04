@@ -23,9 +23,6 @@ import {
 import type { AuthMiddleware, AuthenticatedRequest, CreateAppOptions, RateLimiterOptions } from "../../src";
 import { createUpload } from "../../src/upload";
 import type { UploadedFile, Uploader } from "../../src/upload";
-import { createOpenApiSpec } from "../../src/openapi";
-import type { OpenApiDocument } from "../../src/openapi";
-import { createDocsRouter } from "../../src/docs";
 import { createCsrfProtection } from "../../src/csrf";
 
 declare const store: Store;
@@ -147,11 +144,7 @@ describe("optional integrations", () => {
     expectTypeOf(upload.single("f")).toEqualTypeOf<RequestHandler>();
   });
 
-  it("openapi / docs / csrf are typed", () => {
-    const spec = createOpenApiSpec({ info: { title: "t", version: "1" }, paths: {} });
-    expectTypeOf(spec).toEqualTypeOf<OpenApiDocument>();
-    expectTypeOf(spec.openapi).toEqualTypeOf<"3.1.0">();
-    createDocsRouter({ spec });
+  it("csrf is typed", () => {
     createCsrfProtection({ secret: ["a", "b"] });
     // @ts-expect-error secret is required
     createCsrfProtection({});

@@ -1,7 +1,7 @@
 {
   "name": "@claudiobentodaladev/extruct",
   "version": "0.2.0",
-  "description": "A structured toolkit for Express: secure-by-default middleware, error handling with stable codes, auth (bcrypt, JWT, sessions, Passport), distributed-ready rate limiting, request IDs, health checks, plus optional CSRF, file-upload and OpenAPI/interactive-docs integrations. No database or ORM included - bring your own.",
+  "description": "A structured toolkit for Express: secure-by-default middleware, error handling with stable codes, auth (bcrypt, JWT, sessions, Passport), distributed-ready rate limiting, request IDs, health checks, plus optional CSRF, file-upload integrations. No database or ORM included - bring your own.",
   "keywords": [
     "express",
     "framework",
@@ -59,26 +59,6 @@
         "default": "./dist/upload.js"
       }
     },
-    "./openapi": {
-      "import": {
-        "types": "./dist/openapi.d.mts",
-        "default": "./dist/openapi.mjs"
-      },
-      "require": {
-        "types": "./dist/openapi.d.ts",
-        "default": "./dist/openapi.js"
-      }
-    },
-    "./docs": {
-      "import": {
-        "types": "./dist/docs.d.mts",
-        "default": "./dist/docs.mjs"
-      },
-      "require": {
-        "types": "./dist/docs.d.ts",
-        "default": "./dist/docs.js"
-      }
-    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -125,7 +105,6 @@
     "passport-oauth2": "^1.8.0"
   },
   "devDependencies": {
-    "@apidevtools/swagger-parser": "^13.1.0",
     "@arethetypeswrong/cli": "^0.18.5",
     "@types/bcrypt": "^6.0.0",
     "@types/compression": "^1.8.1",
@@ -160,12 +139,6 @@
       ],
       "upload": [
         "./dist/upload.d.ts"
-      ],
-      "openapi": [
-        "./dist/openapi.d.ts"
-      ],
-      "docs": [
-        "./dist/docs.d.ts"
       ]
     }
   },

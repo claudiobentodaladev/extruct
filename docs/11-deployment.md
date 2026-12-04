@@ -1,4 +1,4 @@
-# 12. Deployment and production recommendations
+# 11. Deployment and production recommendations
 
 ## Checklist
 
@@ -9,9 +9,8 @@
 5. Rate limiting with a **shared store** if you run more than one instance; decide `fail-closed` vs `fail-open` consciously; separate limiters for login, registration, password reset.
 6. Body limits at both layers: `bodyLimit`/upload `limits` in the app, `client_max_body_size` (or equivalent) at the proxy.
 7. Health checks for your orchestrator; graceful shutdown; request IDs in logs.
-8. Interactive docs off or protected.
-9. Secrets in a secret manager; JWT secrets and session secrets independent and rotatable.
-10. Run `npm audit` and keep dependencies current; Extruct pins nothing beyond semver ranges.
+8. Secrets in a secret manager; JWT secrets and session secrets independent and rotatable.
+9. Run `npm audit` and keep dependencies current; Extruct pins nothing beyond semver ranges.
 
 ## Health checks
 
@@ -64,4 +63,4 @@ Both majors are supported (`peerDependencies: express >=4.18 <6`) and the **same
 Terminate TLS at the proxy, forward `X-Forwarded-For` and `X-Forwarded-Proto`, set `trustProxy` to the hop count, and make sure the proxy **overwrites**
 (not appends client-supplied) forwarding headers. Cloud platforms differ in the number of hops; measure instead of assuming.
 
-Next: [Migration guides](./13-api-reference.md).
+Next: [API reference](./12-api-reference.md).

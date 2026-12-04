@@ -1,7 +1,7 @@
 # Extruct
 
 A structured **toolkit for Express**: secure-by-default middleware, consistent error handling, typed auth helpers, distributed-ready rate limiting, request
-IDs and health checks, plus optional CSRF, file-upload and OpenAPI/interactive-docs integrations.
+IDs and health checks, plus optional CSRF and file-upload integrations.
 
 Extruct is infrastructure, not a framework. Express stays your framework; options are the native options of the underlying packages; there is no database,
 ORM, DI container or required project structure.
@@ -39,13 +39,13 @@ app.listen(3000);
 - **Errors:** `AppError` with stable `code` and `cause`, typed converters, optional RFC 9457 Problem Details. The default response shape is unchanged.
 - **Rate limiting** on `express-rate-limit` 8: any store (Redis via `rate-limit-redis`, or your own), per-endpoint presets, per-user keys, explicit fail-open/fail-closed.
 - **TypeScript first:** generic `jwtAuth<TPayload, TUser>`, `sessionAuth<TUser>`, `authorize<TUser>`; no library-owned session/user augmentations to fight with.
-- **Optional, separate entry points:** `/csrf` (`csrf-csrf`), `/upload` (Multer), `/openapi` (document builder), `/docs` (interactive explorer, off in production by default).
+- **Optional, separate entry points:** `/csrf` (`csrf-csrf`), `/upload` (Multer).
 - **Operations:** request IDs, liveness/readiness health checks, graceful shutdown.
 
 ## Documentation
 
 Start at **[DOCS.md](./DOCS.md)**: introduction, quick start, core concepts, configuration, security, authentication, errors, rate limiting, uploads,
-TypeScript, OpenAPI, deployment, and the complete API reference. Runnable code is in [`examples/`](./examples).
+TypeScript, deployment, and the complete API reference. Runnable code is in [`examples/`](./examples).
 
 ## Not included
 

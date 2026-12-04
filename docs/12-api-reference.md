@@ -1,4 +1,4 @@
-# 14. Complete API reference
+# 12. Complete API reference
 
 Everything below is exported from `extruct` unless a subpath is given. Signatures are abbreviated to the parts you use; the
 shipped `.d.ts` files are authoritative.
@@ -8,7 +8,7 @@ shipped `.d.ts` files are authoritative.
 - [Core](#core) · [Errors](#errors) · [Error handler and 404](#error-handler-and-not-found) · [Responses](#responses) · [Validation](#validation)
 - [Environment](#environment-variables) · [Request middleware](#request-middleware) · [Rate limiting](#rate-limiting) · [Health](#health)
 - [Auth](#auth) · [Passport](#passport) · [Server lifecycle](#server-lifecycle)
-- [CSRF (`/csrf`)](#csrf) · [Uploads (`/upload`)](#uploads) · [OpenAPI (`/openapi`)](#openapi) · [Docs UI (`/docs`)](#docs-ui)
+- [CSRF (`/csrf`)](#csrf) · [Uploads (`/upload`)](#uploads)
 
 ---
 
@@ -410,33 +410,6 @@ mapMulterError(error, limits?): Error | undefined
 sanitizeFilename(name: string, maxLength = 100): string
 detectMimeType(head: Uint8Array): string | undefined;  readHead(path, length = 16): Promise<Uint8Array>
 class UploadError / FileTooLargeError / TooManyFilesError / UnexpectedFileFieldError / InvalidFileTypeError / MissingFileError
-```
-
----
-
-## OpenAPI
-
-`import { createOpenApiSpec, ... } from "extruct/openapi"` (no dependencies). See [OpenAPI](./11-openapi.md).
-
-```ts
-createOpenApiSpec(options: OpenApiSpecOptions): OpenApiDocument
-securitySchemes.bearerAuth() | .cookieAuth() | .apiKeyHeader()
-errorResponses(...statuses: number[]): Record<string, { $ref: string }>
-jsonBody(schema, { required?, description? }) | jsonResponse(description, schema) | multipartBody(fileFields, extraProperties?, { required? })
-toOpenApiPath(expressPath: string): string
-errorResponseSchema, problemDetailsSchema
-```
-
----
-
-## Docs UI
-
-`import { createDocsRouter } from "extruct/docs"`. Options: [OpenAPI](./11-openapi.md#interactive-api-explorer).
-
-```ts
-createDocsRouter(options: DocsOptions): Router
-renderScalarPage(context: { title: string; specUrl: string }, scalar?: DocsOptions["scalar"]): string
-SCALAR_VERSION, SCALAR_CDN_URL, SCALAR_INTEGRITY, DEFAULT_DOCS_CSP
 ```
 
 ---

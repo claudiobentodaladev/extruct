@@ -50,7 +50,7 @@ Multer's `Express.Multer.File` is `request.file`'s type; `UploadedFile` is an al
 Exported: `CreateAppOptions`, `TrustProxySetting`, `HelmetOptions`, `RateLimiterOptions`, `RateLimitStore`, `RateLimitStoreFailureMode`,
 `RequestIdOptions`, `SanitizeRequestOptions`, `ErrorHandlerOptions<TBody>`, `ErrorFormatContext`, `ProblemDetailsOptions`, `ErrorConverter<TError>`,
 `AuthMiddleware<TUser>`, `AuthenticatedRequest<TUser>`, `JwtAuthOptions`, `AuthorizeOptions<TUser>`, `HealthOptions`, and per subpath
-`UploadOptions`, `Uploader`, `UploadedFile`, `CsrfProtectionOptions`, `OpenApiDocument`, `DocsOptions`, ...
+`UploadOptions`, `Uploader`, `UploadedFile`, `CsrfProtectionOptions`, ...
 
 ## What is tested
 
@@ -59,4 +59,4 @@ augments `SessionData` and `Express.User` on its own. `npm run test:package` com
 
 Not verified: compatibility of the declarations with `@types/express@5` (the suite compiles against `@types/express@4`), and TypeScript versions other than 5.9.
 
-Next: [OpenAPI and interactive documentation](./11-openapi.md).
+Next: [Deployment](./11-deployment.md).

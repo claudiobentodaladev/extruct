@@ -83,6 +83,6 @@ const ok = await verifyPassword(plain, hash);
 Local and OAuth2 helpers (`localStrategy`, `localLoginHandler`, `oauth2Strategy`, `googleOAuthStrategy`, `githubOAuthStrategy`,
 `mountOAuthRoutes`, `configurePassport`) behave as in 0.1, with the secure changes listed in the
 [security guide](./05-security.md#oauth-and-redirects) (OAuth `state`, dummy-hash timing). Full signatures are in the
-[API reference](./13-api-reference.md#passport).
+[API reference](./12-api-reference.md#passport).
 
 Next: [Error handling](./07-error-handling.md).

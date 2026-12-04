@@ -37,6 +37,6 @@ Default Helmet policy: every Helmet default plus
 
 ## Environment
 
-`loadEnv({ required: [...] })` wraps `dotenv`; see the [API reference](./13-api-reference.md#loadenv).
+`loadEnv({ required: [...] })` wraps `dotenv`; see the [API reference](./12-api-reference.md#loadenv).
 
 Next: [Security](./05-security.md).

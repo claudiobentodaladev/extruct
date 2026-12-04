@@ -1,5 +1,6 @@
 node_modules
 dist
 *.log
+*.zip
 *.txt
 src/index.test.ts
