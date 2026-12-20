@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from "express";
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import type { Options, Store } from "express-rate-limit";
 import { isAppError } from "../errors/app-error";
 import { ServiceUnavailableError, TooManyRequestsError } from "../errors/error-types";
