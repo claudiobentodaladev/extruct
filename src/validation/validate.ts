@@ -26,7 +26,7 @@ export function validate(...chains: ValidationChain[]): RequestHandler[] {
   ];
 }
 
-export const rejectUnknownFields = (...allowed: string[]): RequestHandler => (req, _res, next) => {
+export const rejectUnknownFields = (allowed: string[]): RequestHandler => (req, _res, next) => {
   const extra = Object.keys(req.body ?? {}).filter((key) => !allowed.includes(key));
   if (!extra.length) return next();
   

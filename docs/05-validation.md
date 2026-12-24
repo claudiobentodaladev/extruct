@@ -402,7 +402,7 @@ strict, reject them explicitly with a small middleware before the chains:
 ```ts
 import { rejectUnknownFields } from "extruct";
 
-router.post("/users", rejectUnknownFields("email", "password"), ...validate(/* ... */), createUser);
+router.post("/users", rejectUnknownFields(["email", "password"]), ...validate(/* ... */), createUser);
 ```
 
 Verified output for `{ name, admin: true, x: 1 }`: `errors: [{ field: "admin", message: "Unknown field" }, { field: "x", message: "Unknown field" }]`.
