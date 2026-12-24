@@ -400,17 +400,7 @@ By default unknown body fields are ignored (not rejected), and `matchedData` alr
 strict, reject them explicitly with a small middleware before the chains:
 
 ```ts
-import { BadRequestError, type RequestHandler } from "extruct";
-
-export const rejectUnknownFields = (...allowed: string[]): RequestHandler => (req, _res, next) => {
-  const extra = Object.keys(req.body ?? {}).filter((key) => !allowed.includes(key));
-  if (!extra.length) return next();
-  next(new BadRequestError(
-    "The request payload is invalid",
-    extra.map((field) => ({ field, message: "Unknown field" })),
-    { code: "VALIDATION_FAILED" },                       // same shape as validate()
-  ));
-};
+import { rejectUnknownFields } from "extruct";
 
 router.post("/users", rejectUnknownFields("email", "password"), ...validate(/* ... */), createUser);
 ```
