@@ -3,10 +3,16 @@ import passport from "passport";
 import type { Strategy } from "passport";
 import { sendSuccess } from "../http/response";
 
+export type DoneDeserialize = (error: unknown, user?: Express.User | false | null, id?: unknown) => void;
+export type DoneSerializeUser = (error: unknown, id?: unknown) => void;
+
 export interface ConfigurePassportOptions {
   strategies: Strategy[];
-  serializeUser?: (user: Express.User, done: (error: unknown, id?: unknown) => void) => void;
-  deserializeUser?: (id: unknown, done: (error: unknown, user?: Express.User | false | null) => void) => void;
+  serializeUser?: (
+    user: Express.User,
+    done: DoneSerializeUser,
+  ) => void;
+  deserializeUser?: (id: unknown, done: DoneDeserialize) => void;
   session?: boolean;
 }
 
